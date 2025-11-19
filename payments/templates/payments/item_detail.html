@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    {% load item_tags %}
     <title>Buy {{ item.name }}</title>
     <script src="https://js.stripe.com/v3/"></script>
     <style>
@@ -10,14 +11,6 @@
             margin: 50px auto;
             padding: 20px;
         }
-
-        .item-card {
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
         .buy-button {
             background-color: #5469d4;
             color: white;
@@ -27,63 +20,15 @@
             cursor: pointer;
             font-size: 16px;
         }
-
         .buy-button:hover {
             background-color: #4557b5;
-        }
-
-        .price {
-            font-size: 24px;
-            font-weight: bold;
-            color: #2ecc71;
         }
     </style>
 </head>
 <body>
-<div class="item-card">
-    <h1>{{ item.name }}</h1>
-    <p>{{ item.description }}</p>
-    <p class="price">${{ item.price }}</p>
-    <button class="buy-button" id="buy-button">Buy Now</button>
-</div>
+{% render_item_card item %}
 
-<script>
-    var stripe = Stripe('{{ stripe_publishable_key }}');
-    var buyButton = document.getElementById('buy-button');
-
-    buyButton.addEventListener('click', function () {
-        buyButton.disabled = true;
-        buyButton.textContent = 'Processing...';
-
-        fetch('/buy/{{ item.id }}/', {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            }
-        })
-            .then(function (response) {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(function (data) {
-                return stripe.redirectToCheckout({sessionId: data.id});
-            })
-            .then(function (result) {
-                if (result.error) {
-                    alert(result.error.message);
-                    buyButton.disabled = false;
-                    buyButton.textContent = 'Buy Now';
-                }
-            })
-            .catch(function (error) {
-                console.error('Error:', error);
-                alert('An error occurred: ' + error.message);
-                buyButton.disabled = false;
-                buyButton.textContent = 'Buy Now';
-            });
-    });
-</script>
+<button class="buy-button" id="buy-button">Buy Now</button>
+{% button_script fetch_url stripe_publishable_key %}
 </body>
 </html>

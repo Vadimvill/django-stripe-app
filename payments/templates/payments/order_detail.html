@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load item_tags %}
+    <title>Buy {{ item.name }}</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+
+        .buy-button {
+            background-color: #5469d4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .buy-button:hover {
+            background-color: #4557b5;
+        }
+
+    </style>
+</head>
+<body>
+
+{% for item in items %}
+    {% render_item_card item %}
+{% endfor %}
+<button class="buy-button" id="buy-button">Buy Now</button>
+{% button_script fetch_url stripe_publishable_key %}
+</body>
+</html>

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Item
+from .models import Item, Order, OrderItem
 
 
 @admin.register(Item)
@@ -17,3 +17,15 @@ class ItemAdmin(admin.ModelAdmin):
             'classes': ['collapse']
         }),
     ]
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['id', 'created_at']
+    list_filter = ['items']
+    readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(OrderItem)
+class OrderItemAdmin(admin.ModelAdmin):
+    list_display = ['order', 'item']

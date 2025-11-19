@@ -17,11 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from payments import views
-from payments.views import CreateCheckoutSessionView, ItemDetailView
+from payments.views import CreateCheckoutSessionView, ItemDetailView, CreateOrderCheckoutSessionView, OrderDetailView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('buy/<uuid:item_id>/', CreateCheckoutSessionView.as_view(), name='buy_item'),
+    path('buy/order/<uuid:order_id>/', CreateOrderCheckoutSessionView.as_view(), name='buy_order'),
     path('item/<uuid:item_id>/', ItemDetailView.as_view(), name='item_detail'),
+    path('order/<uuid:order_id>/', OrderDetailView.as_view(), name='order_detail'),
 ]
