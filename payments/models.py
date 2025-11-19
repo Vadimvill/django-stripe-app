@@ -1,7 +1,6 @@
 import uuid
 
 from django.db import models
-from django.urls import reverse, NoReverseMatch
 from django.utils.translation import gettext_lazy as _
 
 
