@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Item, Order, OrderItem
+from .models import Item, Order, OrderItem, Tax, Discount
 
 
 @admin.register(Item)
@@ -29,3 +29,15 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = ['order', 'item']
+
+
+# payments/admin.py
+@admin.register(Discount)
+class DiscountAdmin(admin.ModelAdmin):
+    list_display = ['name', 'type', 'value', 'order']
+    list_filter = ['type']
+
+
+@admin.register(Tax)
+class TaxAdmin(admin.ModelAdmin):
+    list_display = ['name', 'rate', 'order']

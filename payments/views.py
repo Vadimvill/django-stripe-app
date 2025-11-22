@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 import stripe
-from .models import Item, Order, OrderItem
+from .models import Item, Order, OrderItem, Tax
 from .utils import CheckoutMixin
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -62,12 +62,17 @@ class CreateOrderCheckoutSessionView(CheckoutMixin, APIView):
             if not order_items.exists():
                 return Response({'error': 'Order not found or empty'}, status=status.HTTP_404_NOT_FOUND)
 
+            order = Order.objects.filter(id=order_id).prefetch_related(
+                'discounts', 'taxes'
+            ).first()
             items = [oi.item for oi in order_items]
         except Order.DoesNotExist:
             return Response({'error': 'Order not found'}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            line_items = self.create_line_items(items)
-            return self.create_checkout_session(request, line_items)
+            tax_rate_ids = self.create_tax_rate_ids(order.taxes.all())
+            line_items = self.create_line_items(items, tax_rate_ids)
+            discounts = self.create_discounts_lines(order.discounts.all())
+            return self.create_checkout_session(request, line_items, discounts)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)

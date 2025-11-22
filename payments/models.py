@@ -62,3 +62,21 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     item = models.ForeignKey(Item, on_delete=models.CASCADE)
+
+
+class Discount(models.Model):
+    DISCOUNT_TYPES = [
+        ('percentage', 'Percentage'),
+        ('fixed', 'Fixed Amount'),
+    ]
+
+    name = models.CharField(_('name'), max_length=100)
+    type = models.CharField(_('type'), max_length=20, choices=DISCOUNT_TYPES)
+    value = models.DecimalField(_('value'), max_digits=10, decimal_places=2)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='discounts')
+
+
+class Tax(models.Model):
+    name = models.CharField(_('name'), max_length=100)
+    rate = models.DecimalField(_('rate'), max_digits=5, decimal_places=3)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='taxes')
